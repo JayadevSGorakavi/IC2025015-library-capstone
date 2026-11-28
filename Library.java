@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.TreeMap;
 import java.util.Map;
@@ -65,18 +66,46 @@ public class Library {
     }
 
     public List<LibraryItem> searchItems(String query) {
-        return new ArrayList<>();
+        List<LibraryItem> result = new ArrayList<>();
+        String q=query.toLowerCase();
+        for(LibraryItem item: items.values()){
+            if(item.getTitle().toLowerCase().contains(q)){
+                result.add(item);
+            }
+            else if (item instanceof Book && ((Book) item).getAuthor().toLowerCase().contains(q)) {
+                result.add(item);
+            }
+            else if (item instanceof ReferenceBook && ((ReferenceBook) item).getAuthor().toLowerCase().contains(q)) {
+                result.add(item);
+            }
+            else if (item instanceof Magazine && ((Magazine) item).getIssue().toLowerCase().contains(q)) {
+                result.add(item);
+            }
+        }
+        return result;
     }
 
     public List<Loan> getMemberLoans(String memberId) throws LibraryException {
-        return new ArrayList<>();
+        Member m=members.get(memberId);
+        if(m==null) throw new MemberNotFoundException(memberId);
+        List<Loan> list=new ArrayList<>(m.getLoans());
+        list.sort(Comparator.comparingInt(Loan::getDueDay).thenComparing(l->l.getItem().getId()));
+        return list;
     }
 
     public List<Loan> getOverdueLoans() {
-        return new ArrayList<>();
+        List<Loan> list= new ArrayList<>();
+        for (Loan loan:activeLoans.values()){
+            if(loan.isOverdue(currentDay)) list.add(loan);
+        }
+        list.sort(Comparator.comparingInt((Loan l)->l.getDaysLate(currentDay)).reversed().thenComparing(l->l.getItem().getId()));
+        return list;
     }
 
     public List<LibraryItem> getInventory() {
         return new ArrayList<>(items.values());
+    }
+    public int getCurrentDay() {
+        return currentDay;
     }
 }

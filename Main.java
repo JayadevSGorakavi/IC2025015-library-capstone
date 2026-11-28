@@ -1,4 +1,3 @@
-import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
@@ -61,6 +60,46 @@ public class Main {
                         int day=lib.advanceDays(Integer.parseInt(parts[1]));
                         System.out.println("DAY|" +day);
                         break;
+                    case "SEARCH":
+                        List<LibraryItem> result = lib.searchItems(parts[1]);
+                        if(result.size()==0) System.out.println("NONE");
+                        else{
+                            for (LibraryItem item: result){
+                                String detail="";
+                                if (item instanceof Book) detail = ((Book) item).getAuthor();                               
+                                else if (item instanceof ReferenceBook)detail = ((ReferenceBook) item).getAuthor();
+                                else if (item instanceof Magazine) detail = ((Magazine) item).getIssue();
+
+                                String status;
+                                if (!item.isBorrowable())status = "NOT_BORROWABLE";
+                                else if (item.isAvailable())status = "AVAILABLE";
+                                else status = "ON_LOAN|" + item.getCurrentLoan().getMember().getId();
+
+                                System.out.println(item.getId()+"|"+item.getType()+"|"+item.getTitle()+"|"+detail+"|"+status);
+                            }
+                        }
+                        break;
+                    case "LOANS":
+                        List<Loan> memberLoans = lib.getMemberLoans(parts[1]);
+                        if (memberLoans.size()==0)System.out.println("NONE");
+                        else{
+                            for(Loan l: memberLoans) {
+                                System.out.println(l.getItem().getId()+"|"+l.getItem().getTitle()+"|DUE|"+l.getDueDay());
+                            }
+                        }
+                        break;
+                    case "OVERDUE":
+                        List<Loan> overdueLoans = lib.getOverdueLoans();
+                        if (overdueLoans.size()==0) {
+                            System.out.println("NONE");
+                        }
+                        else{
+                            int today = lib.getCurrentDay();
+                            for (Loan l: overdueLoans) {
+                                System.out.println(l.getItem().getId()+"|"+l.getMember().getId()+"|DAYS_LATE|"+l.getDaysLate(today)+"|FINE|"+l.calculateFine(today));
+                            }
+                        }
+                        break;
                 }
             }
             catch(LibraryException e){
@@ -68,5 +107,8 @@ public class Main {
             }
             
         }
+        sc.close();
+        
     }
+
 }

@@ -31,15 +31,37 @@ public class Library {
     }
 
     public int borrowItem(String memberId, String itemId) throws LibraryException {
-        return 0;
+        Member m=members.get(memberId);
+        if(m==null) throw new MemberNotFoundException(memberId);
+        LibraryItem item=items.get(itemId);
+        if(item==null) throw new ItemNotFoundException(itemId);
+
+        if(!item.isBorrowable()) throw new ItemNotAvailableException(itemId+" is not borrowable");
+        if(!item.isAvailable()) throw new ItemNotAvailableException(itemId+" is not available");
+        if(!m.canBorrow()) throw new BorrowLimitExceededException(memberId, m.getMaxItems());
+        int dueDay= currentDay+m.getLoanPeriod();
+        Loan loan=new Loan(item, m, dueDay);
+        item.setCurrentLoan(loan);
+        m.addLoan(loan);
+        activeLoans.put(itemId, loan);
+        return dueDay;
     }
 
     public int returnItem(String itemId) throws LibraryException {
-        return 0;
+        LibraryItem item= items.get(itemId);
+        if(item==null) throw new ItemNotFoundException(itemId);
+        Loan loan=activeLoans.get(itemId);
+        if(loan==null) throw new ItemNotOnLoanException(itemId);
+        int fine=loan.calculateFine(currentDay);
+        item.setCurrentLoan(null);
+        loan.getMember().removeLoan(loan);
+        activeLoans.remove(itemId);
+        return fine;
     }
 
     public int advanceDays(int days) {
-        return 0;
+        this.currentDay+=days;
+        return this.currentDay;
     }
 
     public List<LibraryItem> searchItems(String query) {

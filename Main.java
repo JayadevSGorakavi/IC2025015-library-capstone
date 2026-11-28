@@ -1,33 +1,54 @@
 import java.util.Arrays;
 import java.util.List;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        List<LibraryItem> items = Arrays.asList(
-            new Book("B1", "Clean Code", "Robert Martin"),
-            new Magazine("M1", "ACM Queue", "Vol 24"),
-            new ReferenceBook("R1", "CLRS", "Cormen")
-        );
+        Scanner sc = new Scanner(System.in);
+        Library lib = new Library();
 
-        for (LibraryItem item : items) {
-            int fine;
-            if(item instanceof Borrowable){
-                fine=((Borrowable) item).getFineRate();
+        while (sc.hasNextLine()) {
+            String line = sc.nextLine();
+            if (line.trim().isEmpty()) {
+                continue;
             }
-            else{
-                fine=0;
+            String[] parts = line.split("\\|");
+            for (int i = 0; i < parts.length; i++) {
+                parts[i] = parts[i].trim();
             }
-            System.out.println(item.getId() + " | " + item.getType() + " | borrowable=" + item.isBorrowable() + " | fine=" + fine);
-        }
-
-        List<Member> members = Arrays.asList(
-            new Student("S1", "Aarav"),
-            new Staff("ST1", "Aryan"),
-            new Faculty("F1", "Hitesh")
-        );
-
-        for (Member m : members) {
-            System.out.println(m.getId() + " | max=" + m.getMaxItems() + " | days=" + m.getLoanPeriod());
+            switch(parts[0]){
+                case "ADD_BOOK":
+                    lib.addBook(parts[1], parts[2], parts[3]);
+                    System.out.println("OK");
+                    break;
+                case "ADD_MAGAZINE":
+                    lib.addMagazine(parts[1], parts[2], parts[3]);
+                    System.out.println("OK");
+                    break;
+                case "ADD_REFERENCE":
+                    lib.addReferenceBook(parts[1], parts[2], parts[3]);
+                    System.out.println("OK");
+                    break;
+                case "ADD_MEMBER":
+                    lib.addMember(parts[1], parts[2], parts[3]);
+                    System.out.println("OK");
+                    break;
+                case "INVENTORY":
+                    List<LibraryItem> inv=lib.getInventory();
+                    if(inv.size()==0) System.out.println("NONE");
+                    else{
+                        for(LibraryItem item: inv){
+                            String status;
+                            if(!item.isBorrowable()) status="NOT_BORROWABLE";
+                            else if(item.isAvailable()) status="AVAILABLE";
+                            else{
+                                status="ON_LOAN|"+item.getCurrentLoan().getMember().getId();
+                            }
+                            System.out.println(item.getId()+"|"+item.getType()+"|"+status);
+                        }
+                    }
+                    break;
+            }
         }
     }
 }

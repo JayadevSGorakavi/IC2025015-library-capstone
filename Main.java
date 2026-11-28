@@ -100,6 +100,10 @@ public class Main {
                             }
                         }
                         break;
+                    case "RESERVE":
+                        int pos = lib.reserveItem(parts[1], parts[2]);
+                        System.out.println("RESERVED|POS|"+pos);
+                        break;
                 }
             }
             catch(LibraryException e){

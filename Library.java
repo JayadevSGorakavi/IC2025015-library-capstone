@@ -48,6 +48,20 @@ public class Library {
         return dueDay;
     }
 
+    public int reserveItem(String memberId, String itemId) throws LibraryException {
+        Member m = members.get(memberId);
+        if (m==null) throw new MemberNotFoundException(memberId);
+        LibraryItem item = items.get(itemId);
+        if (item==null)throw new ItemNotFoundException(itemId);
+        if (!item.isBorrowable()) throw new ReservationNotAllowedException(itemId+" is not borrowable");
+        if (item.isAvailable()) throw new ReservationNotAllowedException(itemId+" is currently available");
+        if (item.getCurrentLoan().getMember().getId().equals(memberId)) throw new ReservationNotAllowedException(memberId+" already holds "+itemId);
+        if (item.getReservationQueue().contains(m)) throw new ReservationNotAllowedException(memberId+" already reserved "+itemId);
+        item.getReservationQueue().add(m);
+        return item.getReservationQueue().size();
+    }
+
+
     public int returnItem(String itemId) throws LibraryException {
         LibraryItem item= items.get(itemId);
         if(item==null) throw new ItemNotFoundException(itemId);
@@ -57,6 +71,17 @@ public class Library {
         item.setCurrentLoan(null);
         loan.getMember().removeLoan(loan);
         activeLoans.remove(itemId);
+        while (!item.getReservationQueue().isEmpty()) {
+            Member next = item.getReservationQueue().poll();
+            if (next.canBorrow()){
+                int dueDay = currentDay + next.getLoanPeriod();
+                Loan nextLoan = new Loan(item, next, dueDay);
+                item.setCurrentLoan(nextLoan);
+                next.addLoan(nextLoan);
+                activeLoans.put(itemId, nextLoan);
+                break;
+            }
+        }
         return fine;
     }
 
@@ -101,6 +126,9 @@ public class Library {
         list.sort(Comparator.comparingInt((Loan l)->l.getDaysLate(currentDay)).reversed().thenComparing(l->l.getItem().getId()));
         return list;
     }
+
+    
+
 
     public List<LibraryItem> getInventory() {
         return new ArrayList<>(items.values());

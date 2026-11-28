@@ -4,7 +4,7 @@ public class Student extends Member{
     }
     @Override
     int getMaxItems() {
-        return 2;
+        return 3;
     }
     @Override
     int getLoanPeriod() {

@@ -1,0 +1,4 @@
+*.class
+out.txt
+.DS_Store
+.vscode/
